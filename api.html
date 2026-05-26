@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Api — Mi presupuesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF8FF;
+  --surface:#FFFFFF;
+  --surface2:#F3F0FC;
+  --border:#E8E3F5;
+  --border2:#D9D2EE;
+  --p:#7B5EA7;--p-light:#A688D4;--p-pale:#EDE7FF;--p-deep:#5A3D8A;
+  --rose:#C2688A;--rose-pale:#FCE8F0;
+  --sage:#4E9A82;--sage-pale:#E4F4EE;
+  --amber:#B8732A;--amber-pale:#FFF0E0;
+  --text:#1A1625;--text2:#6B6280;--text3:#A89EC0;
+  --danger:#D94F4F;--danger-pale:#FDEAEA;
+  --nav-h:72px;
+}
+html,body{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);font-size:15px;line-height:1.5;overflow:hidden}
+#root{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;background:var(--bg)}
+#auth{position:absolute;inset:0;background:var(--p-deep);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;z-index:100;transition:opacity 0.4s}
+#auth.hidden{opacity:0;pointer-events:none}
+.auth-logo{font-family:'DM Serif Display',serif;font-size:48px;color:#fff;margin-bottom:6px;letter-spacing:-1px}
+.auth-logo span{color:var(--p-light);font-style:italic}
+.auth-tagline{font-size:13px;color:rgba(255,255,255,0.55);margin-bottom:40px;letter-spacing:0.04em}
+.auth-card{background:var(--surface);border-radius:24px;padding:28px 24px;width:100%;max-width:340px}
+.auth-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--text2);margin-bottom:24px}
+.auth-field{margin-bottom:14px}
+.auth-label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px}
+.auth-input{width:100%;height:48px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface2);outline:none;transition:border 0.15s,box-shadow 0.15s}
+.auth-input:focus{border-color:var(--p);box-shadow:0 0 0 4px var(--p-pale)}
+.auth-btn{width:100%;height:50px;background:var(--p);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:6px;letter-spacing:0.01em;transition:background 0.15s,transform 0.1s}
+.auth-btn:active{transform:scale(0.98);background:var(--p-deep)}
+.auth-err{font-size:12px;color:var(--danger);margin-top:8px;text-align:center;min-height:16px}
+.auth-toggle{font-size:13px;color:rgba(255,255,255,0.6);margin-top:20px;text-align:center}
+.auth-toggle a{color:rgba(255,255,255,0.95);text-decoration:none;font-weight:500;cursor:pointer}
+.hdr{background:var(--p-deep);padding:16px 20px 28px;position:relative;overflow:hidden;flex-shrink:0}
+.hdr::after{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:rgba(255,255,255,0.04);border-radius:50%}
+.hdr::before{content:'';position:absolute;bottom:-60px;left:-20px;width:160px;height:160px;background:rgba(255,255,255,0.03);border-radius:50%}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;position:relative;z-index:1}
+.hdr-greeting{font-size:13px;color:rgba(255,255,255,0.6);font-weight:400}
+.hdr-user{display:flex;align-items:center;gap:8px}
+.hdr-avatar{width:32px;height:32px;border-radius:50%;background:var(--p-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;cursor:pointer;flex-shrink:0}
+.mon-sel{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.9);font-size:12px;padding:5px 10px;border-radius:20px;cursor:pointer;font-family:'DM Sans',sans-serif;outline:none;appearance:none;-webkit-appearance:none}
+.hdr-lbl{font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px;position:relative;z-index:1}
+.hdr-bal{font-size:36px;font-weight:300;color:#fff;letter-spacing:-1.5px;margin-bottom:20px;font-family:'DM Serif Display',serif;position:relative;z-index:1}
+.hdr-bal.neg{color:#F5C0D0}
+.hdr-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.hdr-card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:10px 14px}
+.hdr-card-lbl{font-size:10px;color:rgba(255,255,255,0.55);margin-bottom:3px;letter-spacing:0.04em;text-transform:uppercase}
+.hdr-card-val{font-size:16px;font-weight:500;color:#fff;font-family:'DM Serif Display',serif}
+.hdr-card-val.g{color:#B8F0DC}
+.hdr-card-val.r{color:#F5C0D0}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + 16px)}
+.bnav{height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding:0 4px;padding-bottom:env(safe-area-inset-bottom,0px);flex-shrink:0;position:relative;z-index:10}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;background:transparent;cursor:pointer;padding:8px 4px;border-radius:12px;font-family:'DM Sans',sans-serif;transition:all 0.15s;color:var(--text3)}
+.bn.on{color:var(--p)}
+.bn i{font-size:22px;line-height:1}
+.bn-lbl{font-size:10px;font-weight:500;letter-spacing:0.02em}
+.bn.on .bn-lbl{font-weight:600}
+.panel{display:none;padding:16px 16px 8px;animation:fadeUp 0.2s ease}
+.panel.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sl{font-size:11px;font-weight:600;letter-spacing:0.1em;color:var(--text3);margin:20px 0 10px;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.sl:first-child{margin-top:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:10px}
+.inp{width:100%;height:44px;border:1.5px solid var(--border);border-radius:12px;padding:0 13px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--surface2);outline:none;transition:border 0.15s,box-shadow 0.15s}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--p-pale);background:#fff}
+select.inp{cursor:pointer;appearance:none;-webkit-appearance:none}
+.fl{display:flex;gap:8px;align-items:center}
+.fl-lbl{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px}
+.btn{height:44px;padding:0 18px;border:none;border-radius:12px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s;white-space:nowrap}
+.btn:active{transform:scale(0.97)}
+.btn.p{background:var(--p);color:#fff}
+.btn.sage{background:var(--sage);color:#fff}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.ghost{background:transparent;color:var(--p);border:1.5px solid var(--border2)}
+.btn.danger{background:var(--danger-pale);color:var(--danger);border:none}
+.btn.sm{height:36px;padding:0 12px;font-size:12px;border-radius:10px}
+.btn.full{width:100%}
+.today-banner{background:var(--p-pale);border:1.5px solid var(--p-light);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.today-dot{width:8px;height:8px;border-radius:50%;background:var(--p);flex-shrink:0;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.today-txt{flex:1;font-size:13px;color:var(--p-deep)}
+.today-txt strong{font-weight:600}
+.exp{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface);border-radius:12px;margin-bottom:7px;border:1px solid var(--border);animation:pop 0.15s ease}
+@keyframes pop{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:none}}
+.exp-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.exp-info{flex:1;min-width:0}
+.exp-nm{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp-cat{font-size:11px;color:var(--text3);margin-top:1px}
+.exp-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.exp-amt{font-size:14px;font-weight:600;color:var(--p);white-space:nowrap}
+.exp-date{font-size:10px;color:var(--text3)}
+.exp-del{background:none;border:none;color:var(--text3);cursor:pointer;padding:6px;border-radius:8px;font-size:14px;opacity:0.5;flex-shrink:0;display:flex;align-items:center}
+.exp-del:hover{opacity:1;color:var(--danger);background:var(--danger-pale)}
+.empty{text-align:center;padding:32px 0;color:var(--text3);font-size:13px}
+.empty-ic{font-size:36px;margin-bottom:8px}
+.day-group{margin-bottom:16px}
+.day-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.day-name{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.07em}
+.day-total{font-size:12px;font-weight:600;color:var(--p)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sb{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.sb-lbl{font-size:11px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em}
+.sb-val{font-size:20px;font-weight:600;color:var(--text);font-family:'DM Serif Display',serif}
+.sb-val.p{color:var(--p)}
+.sb-val.g{color:var(--sage)}
+.prog-wrap{margin-bottom:6px}
+.prog-bg{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;border-radius:6px;background:var(--p);transition:width 0.5s ease}
+.prog-fill.warn{background:var(--amber)}
+.prog-fill.over{background:var(--danger)}
+.prog-lbls{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px}
+.cr{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.cn{font-size:12px;color:var(--text2);width:84px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.cb{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.cf{height:100%;border-radius:4px;transition:width 0.5s}
+.cv{font-size:12px;font-weight:600;color:var(--text2);width:66px;text-align:right;flex-shrink:0}
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:10px}
+.goal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.goal-emoji{font-size:28px;flex-shrink:0;line-height:1}
+.goal-info{flex:1;min-width:0}
+.goal-nm{font-size:15px;font-weight:600;color:var(--text)}
+.goal-price{font-size:13px;color:var(--text2);margin-top:2px}
+.goal-badge{background:var(--amber-pale);color:var(--amber);font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:0.03em;white-space:nowrap}
+.goal-badge.done{background:var(--sage-pale);color:var(--sage)}
+.goal-prog-bg{height:8px;background:var(--surface2);border-radius:5px;overflow:hidden;border:1px solid var(--border);margin-bottom:6px}
+.goal-prog-fill{height:100%;border-radius:5px;background:var(--amber);transition:width 0.5s}
+.goal-prog-fill.done{background:var(--sage)}
+.goal-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:12px}
+.goal-months{font-size:12px;color:var(--amber);font-weight:500;margin-bottom:10px}
+.goal-months.done{color:var(--sage)}
+.goal-abono{display:flex;gap:6px;align-items:center}
+.sal-hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sal-big{font-family:'DM Serif Display',serif;font-size:32px;color:var(--p);letter-spacing:-1px;font-weight:400}
+.sal-icon{width:52px;height:52px;border-radius:15px;background:var(--p-pale);display:flex;align-items:center;justify-content:center;color:var(--p);font-size:24px}
+.sal-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.sal-row:last-child{border-bottom:none}
+.sal-row-date{font-size:12px;color:var(--text3)}
+.sal-row-amt{font-size:14px;font-weight:600;color:var(--p)}
+#main::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body>
+<div id="root">
+
+<div id="auth">
+  <div class="auth-logo">api<span>.</span></div>
+  <div class="auth-tagline">Tu presupuesto personal</div>
+  <div class="auth-card">
+    <div class="auth-title" id="authTitle">Bienvenida 👋</div>
+    <div class="auth-sub" id="authSub">Ingresá para acceder a tu cuenta</div>
+    <div class="auth-field">
+      <div class="auth-label">Nombre</div>
+      <input class="auth-input" type="text" id="authName" placeholder="Tu nombre" autocomplete="name"/>
+    </div>
+    <div class="auth-field">
+      <div class="auth-label">Contraseña</div>
+      <input class="auth-input" type="password" id="authPass" placeholder="Contraseña" autocomplete="current-password"/>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <button class="auth-btn" onclick="doAuth()">Entrar</button>
+  </div>
+  <div class="auth-toggle">¿Primera vez? <a onclick="toggleAuth()">Crear cuenta</a></div>
+</div>
+
+<div class="hdr" id="hdr" style="display:none">
+  <div class="hdr-top">
+    <div class="hdr-greeting" id="greeting">Hola</div>
+    <div class="hdr-user">
+      <select class="mon-sel" id="mSel" onchange="chMonth(this.value)"></select>
+      <div class="hdr-avatar" id="hdrAvatar" onclick="logout()" title="Cerrar sesión">?</div>
+    </div>
+  </div>
+  <div class="hdr-lbl">Saldo disponible</div>
+  <div class="hdr-bal" id="hBal">$0</div>
+  <div class="hdr-cards">
+    <div class="hdr-card"><div class="hdr-card-lbl">Sueldo</div><div class="hdr-card-val g" id="hSal">$0</div></div>
+    <div class="hdr-card"><div class="hdr-card-lbl">Gastado</div><div class="hdr-card-val r" id="hExp">$0</div></div>
+  </div>
+</div>
+
+<div id="main" style="display:none">
+
+  <div id="p-g" class="panel on">
+    <div id="todayBanner" class="today-banner" style="display:none">
+      <div class="today-dot"></div>
+      <div class="today-txt">¿Anotaste tus gastos de hoy? <strong>¡No te olvides!</strong></div>
+      <button class="btn ghost sm" onclick="markToday()" style="flex-shrink:0">No gasté</button>
+    </div>
+    <div class="sl">Nuevo gasto</div>
+    <div class="card">
+      <div style="margin-bottom:12px">
+        <div class="fl-lbl">Descripción</div>
+        <input class="inp" type="text" id="eName" placeholder="ej: Zara, delivery, Uber..."/>
+      </div>
+      <div style="margin-bottom:12px">
+        <div class="fl-lbl">Monto</div>
+        <input class="inp" type="number" id="eAmt" placeholder="$ monto" min="0"/>
+      </div>
+      <div class="fl-lbl">Categoría</div>
+      <div class="fl">
+        <select class="inp" id="eCat" style="flex:1">
+          <option value="comida">🍔 Comida y delivery</option>
+          <option value="ropa">👗 Ropa y accesorios</option>
+          <option value="belleza">💅 Belleza y cuidado</option>
+          <option value="transporte">🚌 Transporte</option>
+          <option value="salud">💊 Salud y bienestar</option>
+          <option value="ocio">🎬 Ocio y salidas</option>
+          <option value="hogar">🏠 Hogar</option>
+          <option value="suscripciones">📱 Suscripciones</option>
+          <option value="educacion">📚 Educación</option>
+          <option value="otros">📦 Otros</option>
+        </select>
+        <button class="btn p" onclick="addExp()" style="flex-shrink:0;width:44px;padding:0">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="3" x2="9" y2="15"/><line x1="3" y1="9" x2="15" y2="9"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sl">Últimos gastos</div>
+    <div id="eList"></div>
+  </div>
+
+  <div id="p-m" class="panel">
+    <div class="sl">Gastos del mes por día</div>
+    <div id="mthList"></div>
+  </div>
+
+  <div id="p-s" class="panel">
+    <div class="sl" style="margin-top:0">Mi sueldo</div>
+    <div class="card">
+      <div class="sal-hero">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Este mes</div>
+          <div class="sal-big" id="salDisp">$0</div>
+        </div>
+        <div class="sal-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        </div>
+      </div>
+      <div class="fl-lbl">Actualizar sueldo</div>
+      <div class="fl">
+        <input class="inp" type="number" id="salInp" placeholder="ej: 1500000" min="0"/>
+        <button class="btn sage" onclick="setSal()" style="flex-shrink:0">Guardar</button>
+      </div>
+    </div>
+    <div class="sl">Historial</div>
+    <div class="card" id="salHist"><div style="font-size:13px;color:var(--text3)">Sin historial aún</div></div>
+  </div>
+
+  <div id="p-mt" class="panel">
+    <div class="sl">Nueva meta</div>
+    <div class="card">
+      <div style="margin-bottom:12px">
+        <div class="fl-lbl">¿Qué querés comprar o lograr?</div>
+        <div class="fl">
+          <select class="inp" id="gEmoji" style="width:56px;flex-shrink:0;font-size:20px;padding:0 8px;text-align:center">
+            <option>👗</option><option>👠</option><option>💄</option><option>👜</option>
+            <option>💍</option><option>📱</option><option>💻</option><option>✈️</option>
+            <option>🏖️</option><option>🎓</option><option>🏋️</option><option>🌟</option>
+            <option>🏠</option><option>🚗</option><option>🎸</option><option>📷</option>
+          </select>
+          <input class="inp" type="text" id="gName" placeholder="ej: Zapatillas Nike, Viaje..."/>
+        </div>
+      </div>
+      <div class="fl" style="gap:8px;margin-bottom:12px">
+        <div style="flex:1">
+          <div class="fl-lbl">Precio total</div>
+          <input class="inp" type="number" id="gPrice" placeholder="$ total" min="0"/>
+        </div>
+        <div style="flex:1">
+          <div class="fl-lbl">Ahorro por mes</div>
+          <input class="inp" type="number" id="gSave" placeholder="$ /mes" min="0"/>
+        </div>
+      </div>
+      <button class="btn amber full" onclick="addGoal()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/></svg>
+        Agregar meta
+      </button>
+    </div>
+    <div class="sl">Mis metas</div>
+    <div id="goalList"></div>
+  </div>
+
+  <div id="p-r" class="panel">
+    <div class="sl" style="margin-top:0">Este mes</div>
+    <div class="sg">
+      <div class="sb"><div class="sb-lbl">Gastado</div><div class="sb-val p" id="rTot">$0</div></div>
+      <div class="sb"><div class="sb-lbl">Disponible</div><div class="sb-val g" id="rSal">$0</div></div>
+      <div class="sb"><div class="sb-lbl">N° gastos</div><div class="sb-val" id="rCnt">0</div></div>
+      <div class="sb"><div class="sb-lbl">Promedio</div><div class="sb-val" id="rAvg">$0</div></div>
+    </div>
+    <div class="sl">Uso del sueldo</div>
+    <div class="card" style="padding:16px">
+      <div class="prog-wrap">
+        <div class="prog-bg"><div class="prog-fill" id="pBar" style="width:0%"></div></div>
+        <div class="prog-lbls"><span>0%</span><span id="pLbl" style="font-weight:600;color:var(--p)">0% usado</span><span>100%</span></div>
+      </div>
+    </div>
+    <div class="sl">Por categoría</div>
+    <div class="card" style="padding:16px" id="catChart"></div>
+  </div>
+
+</div>
+
+<nav class="bnav" id="bnav" style="display:none">
+  <button class="bn on" onclick="tab('g')" id="bn-g">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg>
+    <span class="bn-lbl">Gastos</span>
+  </button>
+  <button class="bn" onclick="tab('m')" id="bn-m">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span class="bn-lbl">Del mes</span>
+  </button>
+  <button class="bn" onclick="tab('s')" id="bn-s">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span class="bn-lbl">Sueldo</span>
+  </button>
+  <button class="bn" onclick="tab('mt')" id="bn-mt">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+    <span class="bn-lbl">Metas</span>
+  </button>
+  <button class="bn" onclick="tab('r')" id="bn-r">
+    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span class="bn-lbl">Resumen</span>
+  </button>
+</nav>
+
+</div>
+<script>
+const MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CATS={
+  comida:{ic:'🍔',cl:'#9B72CF'},ropa:{ic:'👗',cl:'#C26890'},
+  belleza:{ic:'💅',cl:'#B87CC0'},transporte:{ic:'🚌',cl:'#5A8EC0'},
+  salud:{ic:'💊',cl:'#4E9A82'},ocio:{ic:'🎬',cl:'#B87A38'},
+  hogar:{ic:'🏠',cl:'#7A7890'},suscripciones:{ic:'📱',cl:'#4A8CB0'},
+  educacion:{ic:'📚',cl:'#7068B8'},otros:{ic:'📦',cl:'#9890A8'}
+};
+const now=new Date();
+let cy=now.getFullYear(),cm=now.getMonth();
+let d={},goals=[],salHist=[],currentUser=null,isRegister=false;
+
+function ukey(k){return'api_'+currentUser+'_'+k}
+function lsGet(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function key(y,mo){return ukey('budget_'+y+'_'+mo)}
+
+function loadData(y,mo){return lsGet(key(y,mo))||{salary:0,expenses:[],todayDone:null}}
+function loadGoals(){return lsGet(ukey('goals'))||[]}
+function loadSalHist(){return lsGet(ukey('salhist'))||[]}
+function saveData(){lsSet(key(cy,cm),d)}
+function saveGoals(){lsSet(ukey('goals'),goals)}
+function saveSalHist(){lsSet(ukey('salhist'),salHist)}
+
+function toggleAuth(){
+  isRegister=!isRegister;
+  document.getElementById('authTitle').textContent=isRegister?'Crear cuenta ✨':'Bienvenida 👋';
+  document.getElementById('authSub').textContent=isRegister?'Creá tu cuenta para guardar todo':'Ingresá para acceder a tu cuenta';
+  document.querySelector('.auth-btn').textContent=isRegister?'Crear cuenta':'Entrar';
+  document.querySelector('.auth-toggle').innerHTML=isRegister?'¿Ya tenés cuenta? <a onclick="toggleAuth()">Iniciar sesión</a>':'¿Primera vez? <a onclick="toggleAuth()">Crear cuenta</a>';
+  document.getElementById('authErr').textContent='';
+}
+
+function doAuth(){
+  const name=document.getElementById('authName').value.trim();
+  const pass=document.getElementById('authPass').value;
+  const err=document.getElementById('authErr');
+  if(!name||!pass){err.textContent='Completá todos los campos';return}
+  if(pass.length<4){err.textContent='La contraseña debe tener al menos 4 caracteres';return}
+  const users=lsGet('api_users')||{};
+  if(isRegister){
+    if(users[name.toLowerCase()]){err.textContent='Ese nombre ya existe, elegí otro';return}
+    users[name.toLowerCase()]={pass,displayName:name};
+    lsSet('api_users',users);
+  } else {
+    const u=users[name.toLowerCase()];
+    if(!u||u.pass!==pass){err.textContent='Nombre o contraseña incorrectos';return}
+  }
+  currentUser=name.toLowerCase();
+  lsSet('api_session',{user:currentUser,displayName:name});
+  startApp(name);
+}
+
+function startApp(displayName){
+  document.getElementById('auth').classList.add('hidden');
+  document.getElementById('hdr').style.display='';
+  document.getElementById('main').style.display='';
+  document.getElementById('bnav').style.display='';
+  const initials=displayName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('hdrAvatar').textContent=initials;
+  document.getElementById('greeting').textContent='Hola, '+displayName.split(' ')[0]+' 👋';
+  buildSel();
+  d=loadData(cy,cm);
+  goals=loadGoals();
+  salHist=loadSalHist();
+  render();
+}
+
+function logout(){
+  if(!confirm('¿Cerrar sesión?'))return;
+  lsSet('api_session',null);
+  currentUser=null;d={};goals=[];salHist=[];
+  document.getElementById('auth').classList.remove('hidden');
+  document.getElementById('hdr').style.display='none';
+  document.getElementById('main').style.display='none';
+  document.getElementById('bnav').style.display='none';
+  document.getElementById('authName').value='';
+  document.getElementById('authPass').value='';
+  document.getElementById('authErr').textContent='';
+}
+
+function buildSel(){
+  const s=document.getElementById('mSel');s.innerHTML='';
+  for(let y=cy;y>=cy-1;y--)for(let mo=11;mo>=0;mo--){
+    if(y===cy&&mo>now.getMonth())continue;
+    const o=document.createElement('option');o.value=y+'-'+mo;
+    o.textContent=MONTHS[mo].slice(0,3)+' '+y;
+    if(y===cy&&mo===cm)o.selected=true;s.appendChild(o);
+  }
+}
+function chMonth(v){
+  const p=v.split('-');cy=parseInt(p[0]);cm=parseInt(p[1]);
+  d=loadData(cy,cm);render();
+}
+
+function ars(n){return'$'+Math.round(n).toLocaleString('es-AR')}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtDay(str){
+  if(!str)return'Sin fecha';
+  const p=str.split('-');
+  const dt=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
+  const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const td=today();
+  if(str===td)return'Hoy';
+  const yest=new Date(now);yest.setDate(yest.getDate()-1);
+  if(str===yest.toISOString().slice(0,10))return'Ayer';
+  return days[dt.getDay()]+' '+p[2]+'/'+p[1];
+}
+
+function render(){
+  const sal=d.salary||0,exps=d.expenses||[];
+  const tot=exps.reduce(function(s,e){return s+e.amount},0),bal=sal-tot;
+  document.getElementById('hBal').textContent=ars(bal);
+  document.getElementById('hBal').className='hdr-bal'+(bal<0?' neg':'');
+  document.getElementById('hSal').textContent=ars(sal);
+  document.getElementById('hExp').textContent=ars(tot);
+  document.getElementById('salDisp').textContent=ars(sal);
+  document.getElementById('rTot').textContent=ars(tot);
+  document.getElementById('rSal').textContent=ars(bal);
+  document.getElementById('rCnt').textContent=exps.length;
+  document.getElementById('rAvg').textContent=exps.length?ars(Math.round(tot/exps.length)):ars(0);
+  const pct=sal>0?Math.min(Math.round(tot/sal*100),100):0;
+  const pBar=document.getElementById('pBar');
+  pBar.style.width=pct+'%';
+  pBar.className='prog-fill'+(pct>=100?' over':pct>=80?' warn':'');
+  document.getElementById('pLbl').textContent=pct+'% usado';
+  checkBanner(exps);
+  renderList(exps);
+  renderMonth(exps);
+  renderChart(exps);
+  renderGoals();
+  renderSalHist();
+}
+
+function checkBanner(exps){
+  const isThisMonth=(cy===now.getFullYear()&&cm===now.getMonth());
+  const td=today();
+  const done=d.todayDone===td;
+  const hasToday=exps.some(function(e){return e.date&&e.date.slice(0,10)===td});
+  document.getElementById('todayBanner').style.display=(isThisMonth&&!done&&!hasToday)?'flex':'none';
+}
+function markToday(){d.todayDone=today();saveData();document.getElementById('todayBanner').style.display='none'}
+
+function renderList(exps){
+  const el=document.getElementById('eList');
+  if(!exps.length){el.innerHTML='<div class="empty"><div class="empty-ic">🌸</div>Sin gastos este mes todavía</div>';return}
+  el.innerHTML='';
+  var list=[...exps].reverse().slice(0,20);
+  list.forEach(function(e,ri){
+    const i=exps.length-1-ri;
+    const m=CATS[e.cat]||CATS.otros;
+    const div=document.createElement('div');div.className='exp';
+    const dateStr=e.date?fmtDay(e.date.slice(0,10)):'';
+    div.innerHTML='<div class="exp-ico" style="background:'+m.cl+'18">'+m.ic+'</div>'
+      +'<div class="exp-info"><div class="exp-nm">'+e.name+'</div><div class="exp-cat">'+e.cat.charAt(0).toUpperCase()+e.cat.slice(1)+'</div></div>'
+      +'<div class="exp-right"><div class="exp-amt">'+ars(e.amount)+'</div><div class="exp-date">'+dateStr+'</div></div>'
+      +'<button class="exp-del" onclick="delExp('+i+')" aria-label="Eliminar"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>';
+    el.appendChild(div);
+  });
+}
+
+function renderMonth(exps){
+  const el=document.getElementById('mthList');
+  if(!exps.length){el.innerHTML='<div class="empty"><div class="empty-ic">📅</div>Sin gastos este mes</div>';return}
+  const byDay={};
+  exps.forEach(function(e){const dk=e.date?e.date.slice(0,10):'sin-fecha';if(!byDay[dk])byDay[dk]=[];byDay[dk].push(e)});
+  const sorted=Object.keys(byDay).sort(function(a,b){return b.localeCompare(a)});
+  el.innerHTML='';
+  sorted.forEach(function(day){
+    const items=byDay[day];
+    const dayTotal=items.reduce(function(s,e){return s+e.amount},0);
+    const grp=document.createElement('div');grp.className='day-group';
+    const hd=document.createElement('div');hd.className='day-hdr';
+    hd.innerHTML='<div class="day-name">'+(day==='sin-fecha'?'Sin fecha':fmtDay(day))+'</div><div class="day-total">'+ars(dayTotal)+'</div>';
+    grp.appendChild(hd);
+    items.forEach(function(e){
+      const m=CATS[e.cat]||CATS.otros;
+      const origIdx=exps.indexOf(e);
+      const row=document.createElement('div');row.className='exp';
+      row.innerHTML='<div class="exp-ico" style="background:'+m.cl+'18">'+m.ic+'</div>'
+        +'<div class="exp-info"><div class="exp-nm">'+e.name+'</div><div class="exp-cat">'+e.cat.charAt(0).toUpperCase()+e.cat.slice(1)+'</div></div>'
+        +'<div class="exp-right"><div class="exp-amt">'+ars(e.amount)+'</div></div>'
+        +'<button class="exp-del" onclick="delExp('+origIdx+')" aria-label="Eliminar"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>';
+      grp.appendChild(row);
+    });
+    el.appendChild(grp);
+  });
+}
+
+function renderChart(exps){
+  const c=document.getElementById('catChart');
+  if(!exps.length){c.innerHTML='<div style="font-size:13px;color:var(--text3);text-align:center;padding:8px 0">Sin datos aún</div>';return}
+  const bc={};exps.forEach(function(e){bc[e.cat]=(bc[e.cat]||0)+e.amount});
+  const sorted=Object.entries(bc).sort(function(a,b){return b[1]-a[1]});
+  const mx=sorted[0][1];
+  c.innerHTML=sorted.map(function(entry){
+    const cat=entry[0],amt=entry[1];
+    const m=CATS[cat]||CATS.otros;
+    const w=mx>0?Math.round(amt/mx*100):0;
+    return'<div class="cr"><div class="cn">'+m.ic+' <span style="overflow:hidden;text-overflow:ellipsis">'+cat.charAt(0).toUpperCase()+cat.slice(1)+'</span></div><div class="cb"><div class="cf" style="width:'+w+'%;background:'+m.cl+'"></div></div><div class="cv">'+ars(amt)+'</div></div>';
+  }).join('');
+}
+
+function renderGoals(){
+  const el=document.getElementById('goalList');
+  if(!goals.length){el.innerHTML='<div class="empty"><div class="empty-ic">🌟</div>Todavía no tenés metas. ¡Empezá una!</div>';return}
+  el.innerHTML='';
+  goals.forEach(function(g,i){
+    const pct=g.price>0?Math.min(Math.round((g.saved||0)/g.price*100),100):0;
+    const remaining=Math.max(g.price-(g.saved||0),0);
+    const months=g.savePerMonth>0?Math.ceil(remaining/g.savePerMonth):null;
+    const done=pct>=100;
+    const div=document.createElement('div');div.className='goal-card';
+    div.innerHTML='<div class="goal-head">'
+      +'<div class="goal-emoji">'+g.emoji+'</div>'
+      +'<div class="goal-info"><div class="goal-nm">'+g.name+'</div><div class="goal-price">'+ars(g.price)+' total · Ahorrado: '+ars(g.saved||0)+'</div></div>'
+      +'<div class="'+(done?'goal-badge done':'goal-badge')+'">'+(done?'✓ Lista':pct+'%')+'</div>'
+      +'</div>'
+      +'<div class="goal-prog-bg"><div class="goal-prog-fill'+(done?' done':'')+'" style="width:'+pct+'%"></div></div>'
+      +'<div class="goal-meta"><span>Falta: <strong>'+ars(remaining)+'</strong></span><span>'+pct+'% completado</span></div>'
+      +(done?'<div class="goal-months done">🎉 ¡Meta cumplida! Ya podés comprarlo.</div>'
+        :months?'<div class="goal-months">✨ Ahorrando '+ars(g.savePerMonth)+'/mes → listo en ~'+months+' '+(months===1?'mes':'meses')+'</div>':'')
+      +'<div class="goal-abono">'
+      +'<input class="inp" type="number" placeholder="$ abonar" min="0" id="gs'+i+'" style="height:36px;font-size:13px"/>'
+      +'<button class="btn sage sm" onclick="addSaved('+i+')">Abonar</button>'
+      +'<button class="btn danger sm" onclick="delGoal('+i+')" style="padding:0;width:36px;justify-content:center"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg></button>'
+      +'</div>';
+    el.appendChild(div);
+  });
+}
+
+function renderSalHist(){
+  const el=document.getElementById('salHist');
+  if(!salHist.length){el.innerHTML='<div style="font-size:13px;color:var(--text3)">Sin historial aún</div>';return}
+  el.innerHTML=[...salHist].reverse().map(function(h){return'<div class="sal-row"><span class="sal-row-date">'+h.date+'</span><span class="sal-row-amt">'+ars(h.amount)+'</span></div>'}).join('');
+}
+
+function addExp(){
+  const name=document.getElementById('eName').value.trim();
+  const amt=parseFloat(document.getElementById('eAmt').value);
+  const cat=document.getElementById('eCat').value;
+  if(!name||isNaN(amt)||amt<=0)return;
+  if(!d.expenses)d.expenses=[];
+  d.expenses.push({name:name,amount:amt,cat:cat,date:new Date().toISOString()});
+  saveData();
+  document.getElementById('eName').value='';document.getElementById('eAmt').value='';
+  render();
+}
+function delExp(i){d.expenses.splice(i,1);saveData();render()}
+
+function setSal(){
+  const v=parseFloat(document.getElementById('salInp').value);
+  if(isNaN(v)||v<0)return;
+  d.salary=v;
+  const dt=new Date();
+  const dateStr=String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+dt.getFullYear();
+  salHist.push({amount:v,date:dateStr+' — '+MONTHS[cm]+' '+cy});
+  saveData();saveSalHist();
+  document.getElementById('salInp').value='';render();
+}
+
+function addGoal(){
+  const emoji=document.getElementById('gEmoji').value;
+  const name=document.getElementById('gName').value.trim();
+  const price=parseFloat(document.getElementById('gPrice').value);
+  const savePerMonth=parseFloat(document.getElementById('gSave').value)||0;
+  if(!name||isNaN(price)||price<=0)return;
+  goals.push({emoji:emoji,name:name,price:price,savePerMonth:savePerMonth,saved:0});
+  saveGoals();
+  document.getElementById('gName').value='';document.getElementById('gPrice').value='';document.getElementById('gSave').value='';
+  render();
+}
+function addSaved(i){
+  const v=parseFloat(document.getElementById('gs'+i).value);
+  if(isNaN(v)||v<=0)return;
+  goals[i].saved=(goals[i].saved||0)+v;
+  saveGoals();render();
+}
+function delGoal(i){if(!confirm('¿Eliminar esta meta?'))return;goals.splice(i,1);saveGoals();render()}
+
+function tab(n){
+  ['g','m','s','mt','r'].forEach(function(x){
+    document.getElementById('p-'+x).classList.toggle('on',x===n);
+    document.getElementById('bn-'+x).classList.toggle('on',x===n);
+  });
+  document.getElementById('main').scrollTop=0;
+}
+
+function init(){
+  const session=lsGet('api_session');
+  if(session&&session.user){
+    currentUser=session.user;
+    const users=lsGet('api_users')||{};
+    const displayName=(users[session.user]&&users[session.user].displayName)||session.user;
+    startApp(displayName);
+  }
+}
+init();
+</script>
+</body>
+</html>
